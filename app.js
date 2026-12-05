@@ -60,9 +60,17 @@ async function handleAuth(event) {
   $("auth-submit").disabled = true;
   message("auth-message", authMode === "login" ? "Entrando..." : "Criando sua conta...", true);
   try {
-    const result = authMode === "login"
-      ? await db.auth.signInWithPassword({ email, password })
-      : await db.auth.signUp({ email, password });
+
+const result = authMode === "login"
+  ? await db.auth.signInWithPassword({ email, password })
+  : await db.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: "https://deimroth-art.github.io/gest-o-financeira/"
+      }
+    });
+
     if (result.error) throw result.error;
     if (authMode === "signup" && !result.data.session) {
       message("auth-message", "Conta criada! Confirme seu e-mail e depois volte para entrar.", true);
