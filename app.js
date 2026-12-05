@@ -1,8 +1,5 @@
-// 1) Cole aqui a URL e a chave anon/public do seu projeto Supabase.
-// A chave anon é própria para uso no navegador quando as políticas RLS estão corretas.
-// NUNCA coloque a service_role key neste arquivo.
-const SUPABASE_URL = "COLE_A_URL_DO_SEU_PROJETO";
-const SUPABASE_ANON_KEY = "COLE_A_CHAVE_ANON_PUBLIC";
+const SUPABASE_URL = 'https://dfpslezfmelpukecrwag.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_6GqYplp3klkAqNv3_zn2sg_8c8QQTPF';
 
 const configured = SUPABASE_URL.startsWith("https://") &&
   !SUPABASE_URL.includes("COLE_") && !SUPABASE_ANON_KEY.includes("COLE_");
