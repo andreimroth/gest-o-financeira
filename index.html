@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#344b40">
+  <title>Nosso Financeiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Nosso Financeiro - início">
+        <span class="brand-mark">N</span>
+        <span><strong>nosso financeiro</strong><small>organização a dois</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="user-label" class="user-label"></span>
+        <button id="logout-btn" class="button button-quiet hidden" type="button">Sair</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="setup-screen" class="setup-screen hidden">
+        <div class="setup-card">
+          <span class="eyebrow">PRIMEIRO ACESSO</span>
+          <h1>Vamos organizar as finanças da casa.</h1>
+          <p class="muted">Crie o espaço financeiro compartilhado ou entre em um espaço que já foi criado pela outra pessoa.</p>
+          <div class="setup-grid">
+            <form id="create-household-form" class="panel-form">
+              <h2>Criar nosso espaço</h2>
+              <label for="household-name">Nome do espaço</label>
+              <input id="household-name" value="Finanças da família" required>
+              <label for="creator-name">Como devemos chamar você?</label>
+              <input id="creator-name" placeholder="Seu nome" required>
+              <button class="button button-primary" type="submit">Criar espaço</button>
+            </form>
+            <form id="join-household-form" class="panel-form">
+              <h2>Já tenho um convite</h2>
+              <label for="invite-code">Código de convite</label>
+              <input id="invite-code" placeholder="Cole o código recebido" required>
+              <label for="join-name">Como devemos chamar você?</label>
+              <input id="join-name" placeholder="Seu nome" required>
+              <button class="button button-secondary" type="submit">Entrar no espaço</button>
+            </form>
+          </div>
+          <p id="setup-message" class="form-message" role="status"></p>
+        </div>
+      </section>
+
+      <section id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+          <div class="auth-intro">
+            <span class="eyebrow">CONTROLE FINANCEIRO FAMILIAR</span>
+            <h1>Mais clareza para cuidar do dinheiro juntos.</h1>
+            <p>Contas, vencimentos e pagamentos em um só lugar.</p>
+            <div class="auth-art">
+              <div class="art-line"><span></span><span></span><span></span></div>
+              <div class="art-total"><small>Organização do mês</small><strong>Um passo de cada vez.</strong></div>
+            </div>
+          </div>
+          <div class="auth-form-wrap">
+            <div class="auth-tabs">
+              <button id="login-tab" class="tab active" type="button">Entrar</button>
+              <button id="signup-tab" class="tab" type="button">Criar conta</button>
+            </div>
+            <form id="auth-form">
+              <h2 id="auth-title">Bem-vindo de volta</h2>
+              <p id="auth-description" class="muted">Entre para acessar o controle financeiro.</p>
+              <label for="auth-email">E-mail</label>
+              <input id="auth-email" type="email" autocomplete="email" placeholder="voce@email.com" required>
+              <label for="auth-password">Senha</label>
+              <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required>
+              <button id="auth-submit" class="button button-primary button-wide" type="submit">Entrar</button>
+              <p id="auth-message" class="form-message" role="status"></p>
+            </form>
+            <p class="auth-footnote">Seus dados ficam protegidos por acesso individual.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard-screen" class="dashboard hidden">
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow">VISÃO GERAL</span>
+            <h1>Seu mês, em equilíbrio.</h1>
+            <p class="muted">Acompanhe o que já foi pago e o que ainda precisa de atenção.</p>
+          </div>
+          <div class="month-control">
+            <button id="prev-month" class="icon-button" type="button" aria-label="Mês anterior">‹</button>
+            <strong id="month-label"></strong>
+            <button id="next-month" class="icon-button" type="button" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card summary-total">
+            <span>Total previsto</span><strong id="total-amount">R$ 0,00</strong><small>Despesas do mês</small>
+          </article>
+          <article class="summary-card summary-paid">
+            <span>Já foi pago</span><strong id="paid-amount">R$ 0,00</strong><small id="paid-count">0 contas pagas</small>
+          </article>
+          <article class="summary-card summary-pending">
+            <span>Em aberto</span><strong id="pending-amount">R$ 0,00</strong><small id="pending-count">0 contas pendentes</small>
+          </article>
+          <article class="summary-card summary-late">
+            <span>Em atraso</span><strong id="late-amount">R$ 0,00</strong><small id="late-count">0 contas atrasadas</small>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="content-panel">
+            <div class="section-heading">
+              <div><h2>Despesas do mês</h2><p class="muted">Contas compartilhadas da família</p></div>
+              <button id="add-expense-open" class="button button-primary" type="button">＋ Nova despesa</button>
+            </div>
+            <div class="filter-row">
+              <input id="expense-search" type="search" placeholder="Buscar despesa...">
+              <select id="status-filter" aria-label="Filtrar por situação">
+                <option value="all">Todas</option><option value="pending">Pendentes</option><option value="paid">Pagas</option><option value="late">Atrasadas</option>
+              </select>
+            </div>
+            <div id="expense-list" class="expense-list">
+              <div class="empty-state"><span>✦</span><strong>Nenhuma despesa neste mês</strong><p>Comece adicionando a primeira conta.</p></div>
+            </div>
+          </section>
+
+          <aside class="side-column">
+            <section class="content-panel">
+              <h2>Resumo por responsável</h2>
+              <p class="muted">Quanto está atribuído a cada pessoa.</p>
+              <div id="people-summary" class="people-summary">
+                <p class="muted">As despesas aparecerão aqui.</p>
+              </div>
+            </section>
+            <section class="content-panel invite-panel">
+              <span class="eyebrow">ACESSO COMPARTILHADO</span>
+              <h2>Convide sua esposa</h2>
+              <p class="muted">Compartilhe este código para ela entrar no mesmo espaço financeiro.</p>
+              <div class="invite-code-row"><code id="invite-code-display">—</code><button id="copy-invite" class="button button-secondary" type="button">Copiar</button></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer><span>Nosso Financeiro</span><span>Feito para organizar a vida a dois.</span></footer>
+  </div>
+
+  <dialog id="expense-dialog" class="expense-dialog">
+    <form id="expense-form" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">NOVA CONTA</span><h2>Cadastrar despesa</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Fechar">×</button></div>
+      <label for="expense-description">Descrição</label>
+      <input id="expense-description" required maxlength="100" placeholder="Ex.: Aluguel">
+      <div class="form-two">
+        <div><label for="expense-amount">Valor (R$)</label><input id="expense-amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div>
+        <div><label for="expense-date">Vencimento</label><input id="expense-date" type="date" required></div>
+      </div>
+      <div class="form-two">
+        <div><label for="expense-owner">Responsável</label><select id="expense-owner"><option value="Andre">André</option><option value="Andrielly">Andrielly</option><option value="Compartilhado">Compartilhado</option></select></div>
+        <div><label for="expense-source">Sai de qual salário?</label><select id="expense-source"><option value="Andre">Salário André</option><option value="Andrielly">Salário Andrielly</option><option value="Outro">Outro recurso</option></select></div>
+      </div>
+      <label for="expense-category">Categoria</label>
+      <select id="expense-category"><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Educação</option><option>Saúde</option><option>Assinaturas</option><option>Impostos</option><option>Outros</option></select>
+      <label class="checkbox-line"><input id="expense-paid" type="checkbox"> Esta despesa já está paga</label>
+      <p id="expense-message" class="form-message" role="status"></p>
+      <div class="dialog-actions"><button id="cancel-expense" class="button button-secondary" type="button">Cancelar</button><button class="button button-primary" type="submit">Salvar despesa</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
